@@ -24,7 +24,7 @@ export function buildWorld(l) {
   const bend = z => { const q = Math.max(0, -z - 14), k = Math.min(26, q * q * 0.0035); return Math.sin(q * 0.021 + seed) * k; }, wide = z => (z > 4 ? (z - 4) * 0.62 : z < -8 ? Math.min(20, (-z - 8) * 0.13) : 0);
   const edge = (s, z) => (s < 0 ? 0 : W) + bend(z) + s * wide(z), flat = z => S(5, 12, Math.abs(z + 0.5));
   const top = (s, d, z) => { const base = s < 0 ? 0 : H, f = Math.max(flat(z), 0), hill = z < 0 ? S(8, 60, -z) * (fbm(d * 0.03 + seed, z * 0.03) * 11 - 6) + S(6, 60, d) * S(10, 70, -z) * 3 : -S(5, 26, z) * (2.5 + fbm(d * 0.07, z * 0.1 + seed) * 3.5); return base - 0.06 + f * (hill + (fbm(d * 0.16 + seed * 2, z * 0.16) - 0.45) * 1.7) - (1 - f) * 0.02; };
-  const zs = []; for (let z = 40; z > -14; z -= 1.1) zs.push(z); for (let z = -14, d = 1.3; z > -250; z -= d, d *= 1.09) zs.push(z);
+  const zs = [220, 170, 130, 100, 78, 62, 50]; for (let z = 40; z > -14; z -= 1.1) zs.push(z); for (let z = -14, d = 1.3; z > -250; z -= d, d *= 1.09) zs.push(z);
   const cl = 22, ds = [0, 0.5, 1.4, 3, 5.5, 9, 14, 21, 30, 44, 64, 95, 150];
   for (const s of [-1, 1]) {
     const grid = zs.map(z => { const e = edge(s, z), t0 = top(s, 0, z), near = 1 - S(3, 7, Math.abs(z)), row = []; for (let i = ds.length - 1; i > 0; i--) row.push([e + s * ds[i] * 1, top(s, ds[i], z), z, 0]);

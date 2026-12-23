@@ -1,0 +1,4 @@
+// Tiny static server for local play: http://localhost:4180
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+const root = path.resolve(import.meta.dirname, '..'), port = +process.env.PORT || 4180, T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(root, p); if (!f.startsWith(root + path.sep)) { r.writeHead(403).end(); return; } fs.readFile(f, (e, d) => { if (e) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(d); }); }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));

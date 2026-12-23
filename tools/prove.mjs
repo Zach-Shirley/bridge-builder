@@ -1,0 +1,4 @@
+// Drives traffic over every stored bridge and prints how hard each material works. Usage: node tools/prove.mjs [level id]
+import { LEVELS } from '../src/rules/levels.js'; import { run } from '../src/rules/sim.js'; import { cost, allowed, open } from '../src/rules/design.js';
+for (const l of LEVELS) { if (process.argv[2] && l.id !== process.argv[2]) continue; const p = l.sol(), t0 = Date.now(), s = run(l, p), pk = {}; for (const b of s.bars) if (!b.stub) pk[b.k] = Math.max(pk[b.k] || 0, b.peak); const bad = p.filter(q => !allowed(l, q) || !open(l, q[1], q[2]) || !open(l, q[3], q[4]));
+  console.log(`${s.win && !s.broken ? 'holds ' : 'FAILS '} ${l.id.padEnd(10)} ${String(cost(p)).padStart(5)}  ${s.t.toFixed(1)} s  ${s.why || ''} ${s.first ? JSON.stringify({ ...s.first, seg: p[s.first.id] }) : ''} ${Object.entries(pk).map(([k, v]) => k + ' ' + Math.round(v * 100) + '%').join(', ')} ${bad.length ? 'NOT ALLOWED ' + JSON.stringify(bad) : ''} ${Date.now() - t0} ms`); }

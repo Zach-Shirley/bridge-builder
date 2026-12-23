@@ -7,7 +7,7 @@ export function init(canvas) { C.gl = createGL(canvas); if (!C.gl) return false;
 export function setLevel(l) {
   if (C.l === l) return; for (const m of C.meshes) C.gl.free(m); C.l = l; C.E = sky(l); const w = buildWorld(l); C.meshes = [C.gl.mesh(w.land), C.gl.mesh(w.wood)]; C.world = w; P.length = rings.length = chips.length = 0; C.zoom = 1; C.px = C.py = 0; C.focus = null; C.fz = 0; flakes.length = 0; if (C.E.flakes) for (let i = 0; i < 420; i++) flakes.push([l.gap * 1.8 * R() - l.gap * 0.4, R() * 40 - l.deep, R() * 46 - 26, 0.05 + R() * 0.09, R() * 9]);
 }
-export function resize(q = C.q) { C.q = q; C.W = innerWidth; C.H = innerHeight; const d = Math.min(devicePixelRatio || 1, 2) * q, big = Math.sqrt(Math.min(1, 2300000 / (C.W * C.H * d * d))); C.gl.size(C.W * d * big, C.H * d * big); }
+export function resize(q = C.q) { C.q = q; C.W = innerWidth; C.H = innerHeight; const d = Math.min(devicePixelRatio || 1, 2) * q, big = Math.sqrt(Math.min(1, 1300000 / (C.W * C.H * d * d))); C.gl.size(C.W * d * big, C.H * d * big); }
 export function bounds(l) { const a = l.anchors.map(p => p[0]), hi = Math.max(l.gap > 26 ? 9 : 6.5, l.towers ? l.towers + 2.4 : 0, l.ship ? l.ship[2] + 6 : 0, (l.rise || 0) + 6.5); return [Math.min(-3.5, ...a) - 1.5, -l.deep - 1, Math.max(l.gap + 3.5, ...a) + 1.5, hi]; }
 function camera(dt) {
   const l = C.l, [x0, y0, x1, y1] = bounds(l), port = C.H > C.W, fov = port ? 0.72 : 0.5, p = C.pad, uw = Math.max(0.2, 1 - (p.l + p.r) / C.W), uh = Math.max(0.2, 1 - (p.t + p.b) / C.H), asp = C.W / C.H, th = Math.tan(fov / 2), k = 1 - Math.exp(-dt * 3.2);
@@ -36,7 +36,7 @@ export function render(dt, view) {
   for (const p of P) { p.t += slow; p.vy -= p.g * slow; p.x += p.vx * slow; p.y += p.vy * slow; p.z += p.vz * slow; if (p.y < -l.deep - 0.1 && p.vy < 0) p.t = 99; const k = p.t / p.life; put(p.x, p.y, p.z, p.r + p.grow * p.t, p.col, p.a >= 1 ? 1 : p.a * (1 - k) * 0.98); } for (let i = P.length - 1; i >= 0; i--) if (P[i].t > P[i].life) P.splice(i, 1);
   for (const f of flakes) { f[1] -= dt * (1 + f[3] * 6); f[0] += dt * (0.7 + Math.sin(C.t + f[4])); if (f[1] < -l.deep) { f[1] += 40; } if (f[0] > l.gap * 1.5) f[0] -= l.gap * 1.9; put(f[0], f[1], f[2], f[3], [1.25, 1.3, 1.4], 0.9); }
   for (const r of rings) r[2] += slow; if (rings[0] && rings[0][2] > 4) rings.shift();
-  if (E.lamps) for (const [x, y] of [[-4.4, 0], [l.gap + 4.4, l.rise || 0]]) lamps.push([x, y + 3.9, -2.6, 2.6 * E.lamps]);
-  E.wind = s ? Math.abs(s.wind) * 0.3 + (E.rain ? 0.5 : 0) : E.rain ? 0.5 : 0; const cam = C.cam = camera(dt), pan = l.gap / 2; C.VP = gl.frame({ E, meshes: [...C.meshes, C.dyn], cam, t: C.t % 1000, parts, lamps, rings, box: { at: [pan, -l.deep * 0.35, -5], r: Math.max(30, l.gap * 0.5 + 19) } }) || C.VP; C.IV = inv(C.VP);
+  if (E.lamps) for (const [x, y] of [[-4.4, 0], [l.gap + 4.4, l.rise || 0]]) { lamps.push([x, y + 3.9, -2.6, 2.6 * E.lamps]); for (const [r, a] of [[3.4, 0.16], [1.3, 0.4]]) put(x, y + 4.05, -2.3, r, E.night ? [3.6, 1.9, 0.7] : [1.7, 0.9, 0.35], a * Math.min(1, E.lamps)); }
+  E.wind = s ? Math.abs(s.wind) * 0.3 + (E.rain ? 0.5 : 0) : E.rain ? 0.5 : 0; const cam = C.cam = camera(dt), pan = l.gap / 2; C.VP = gl.frame({ E, meshes: [C.dyn, ...C.meshes], cam, t: C.t % 1000, parts, lamps, rings, box: { at: [pan, -l.deep * 0.35, -5], r: Math.max(30, l.gap * 0.5 + 19) } }) || C.VP; C.IV = inv(C.VP);
 }
 function drawShipAt(x, z) { const o = shape, n0 = o.n; drawShip(o, x, -C.l.deep, C.l.ship[2], C.t); for (let i = n0; i < o.n; i += 12) { const a = o.a, X = a[i] - x, Zz = a[i + 2], nx = a[i + 3], nz = a[i + 5], c = 0.42, s = 0.9075; a[i] = x + X * c - Zz * s; a[i + 2] = X * s + Zz * c - 16 + z * 0.9; a[i + 3] = nx * c - nz * s; a[i + 5] = nx * s + nz * c; } }

@@ -1,6 +1,6 @@
 // Builds triangles: boxes along a line, round bars, side profiles pushed out to a width
 import { norm, cross, sub } from './math.js';
-export const MATTE = 0, TIMBER = 1, STEEL = 2, ROCK = 3, GRASS = 4, PLANK = 5, GLASS = 6, LIGHT = 7, LEAF = 8, STONE = 9, PAINT = 10, DIRT = 11;
+export const MATTE = 0, TIMBER = 1, STEEL = 2, ROCK = 3, GRASS = 4, PLANK = 5, GLASS = 6, LIGHT = 7, LEAF = 8, STONE = 9, PAINT = 10, DIRT = 11, FAR = 12;
 export class Shape {
   constructor(n = 40000) { this.a = new Float32Array(n); this.n = 0; }
   clear() { this.n = 0; }

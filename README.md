@@ -31,6 +31,6 @@ node tools/serve.mjs
 
 Then open http://localhost:4180. There is nothing to install or build. It needs a browser with WebGL 2.
 
-Everything in the picture and every sound is made by the code in this repository. Built by Zach Shirley with AI coding agents (Claude).
+Every scene and sound is made by the code in this repository; the level cards are pictures taken from the game (`tools/cards.mjs`). Built by Zach Shirley with AI coding agents (Claude).
 
 All rights reserved. The source is public to read.

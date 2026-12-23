@@ -21,7 +21,9 @@ What is simplified: joints turn freely, pieces do not bend sideways under a load
 
 - Rules tests (`npm test`) run a stored solution for every level, plus three clumsier copies of each, and compare a simple frame with a calculation done by hand.
 - `tests/play.mjs` plays the page in Chromium at desktop, phone and sideways-phone sizes with simulated mouse, touch and keyboard.
-- Not tried on a real phone, in Safari or in Firefox.
+- An AI tester that could not see the code or the solutions played ten of the levels and solved all ten.
+- Speed: about 30 pictures a second at 1920x1080 on Intel UHD Graphics, measured while other programs were using most of the graphics chip. The game lowers its own sharpness when it runs slowly.
+- Not tried on a real phone, in Safari or in Firefox. Nobody has listened to the sound yet.
 
 ## Run it
 

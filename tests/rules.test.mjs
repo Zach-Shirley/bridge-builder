@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert';
-import { LEVELS } from '../src/rules/levels.js'; import { run, createSim, step } from '../src/rules/sim.js'; import { cost, allowed, open, stroke, add, stars, flip, len } from '../src/rules/design.js'; import { MAT } from '../src/rules/materials.js'; import { sloppy } from '../src/rules/sloppy.js';
+import { LEVELS } from '../src/rules/levels.js'; import { run, createSim, step } from '../src/rules/sim.js'; import { cost, allowed, open, stroke, add, stars, flip, len, loose } from '../src/rules/design.js'; import { MAT } from '../src/rules/materials.js'; import { sloppy } from '../src/rules/sloppy.js';
 const by = id => LEVELS.find(l => l.id === id);
 for (const l of LEVELS) test(`${l.name}: the stored bridge holds, and so do clumsy copies, inside the budget`, () => {
   const p = l.sol(); for (const q of p) { assert.ok(allowed(l, q) && open(l, q[1], q[2]) && open(l, q[3], q[4]), 'not allowed: ' + q); assert.ok(l.use.includes(q[0]) && len(q) <= MAT[q[0]].max + 1e-9, 'not available: ' + q); }
@@ -18,3 +18,6 @@ test('strokes: long ones split, joints on the way are joined, cable stays whole'
   assert.equal(add([['road', 0, 0, 4, 0]], [['timber', 4, 0, 0, 0]]).length, 1); assert.deepEqual(flip(l, ['timber', 0, 0, 2, 4]), ['timber', 12, 0, 10, 4]);
 });
 test('a mast stops anything built in its way', () => { const l = by('ship'); assert.ok(!allowed(l, ['timber', 10, 0, 14, 0])); assert.ok(allowed(l, ['timber', 12, 3, 16, 3])); });
+
+test('the gale beats plain cables, but not a road that is held down', () => { const l = by('storm'), road = [], c = (y, xs) => xs.flatMap(x => [['cable', 0, y, x, 0], ['cable', 28, y, 28 - x, 0]]); for (let x = 0; x < 28; x += 4) road.push(['road', x, 0, x + 4, 0]); const fan = [...road, ...c(10, [4, 8, 12])]; assert.ok(!run(l, fan).win); assert.ok(run(l, [...fan, ...c(-6, [4, 8, 12])]).win); });
+test('loose joints are found, braced ones are not', () => { const l = by('stream'); assert.deepEqual(loose(l, [['road', 0, 0, 4, 0], ['road', 4, 0, 8, 0]]), [[4, 0]]); assert.equal(loose(l, l.sol()).length, 0); for (const q of LEVELS) assert.equal(loose(q, q.sol()).length, 0, q.id); });

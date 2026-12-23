@@ -26,3 +26,9 @@ export function stroke(level, parts, k, x1, y1, x2, y2, grid = 1) {
 export const add = (parts, more) => [...parts.filter(p => !more.some(q => same(p, q))), ...more];
 export const flip = (level, p) => [p[0], level.gap - p[1], p[2], level.gap - p[3], p[4]];
 export function stars(level, price, clean = true) { return !clean || price > level.two ? 1 : price > level.three ? 2 : 3; }
+
+// Joints that nothing holds in place: every piece meeting there lies along one line
+export function loose(level, parts) {
+  const at = new Map(); for (const p of parts) for (const [x, y, X, Y] of [[p[1], p[2], p[3], p[4]], [p[3], p[4], p[1], p[2]]]) { const k = x + ',' + y, o = at.get(k) || { x, y, d: [] }; o.d.push([X - x, Y - y]); at.set(k, o); }
+  const fixed = new Set(joints(level, []).map(j => j[0] + ',' + j[1])); return [...at].filter(([k, o]) => !fixed.has(k) && o.d.every(v => Math.abs(v[0] * o.d[0][1] - v[1] * o.d[0][0]) < 1e-6)).map(([, o]) => [o.x, o.y]);
+}

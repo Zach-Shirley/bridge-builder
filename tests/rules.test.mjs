@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert';
-import { LEVELS } from '../src/rules/levels.js'; import { run, createSim, step } from '../src/rules/sim.js'; import { cost, allowed, open, stroke, add, stars, flip, len, loose } from '../src/rules/design.js'; import { MAT } from '../src/rules/materials.js'; import { sloppy } from '../src/rules/sloppy.js';
+import { LEVELS } from '../src/rules/levels.js'; import { run, createSim, step } from '../src/rules/sim.js'; import { cost, allowed, open, stroke, add, stars, flip, len, loose } from '../src/rules/design.js'; import { MAT } from '../src/rules/materials.js'; import { swung, freedom } from '../src/rules/why.js'; import { sloppy } from '../src/rules/sloppy.js';
 const by = id => LEVELS.find(l => l.id === id);
 for (const l of LEVELS) test(`${l.name}: the stored bridge holds, and so do clumsy copies, inside the budget`, () => {
   const p = l.sol(); for (const q of p) { assert.ok(allowed(l, q) && open(l, q[1], q[2]) && open(l, q[3], q[4]), 'not allowed: ' + q); assert.ok(l.use.includes(q[0]) && len(q) <= MAT[q[0]].max + 1e-9, 'not available: ' + q); }
@@ -21,3 +21,15 @@ test('a mast stops anything built in its way', () => { const l = by('ship'); ass
 
 test('the gale beats plain cables, but not a road that is held down', () => { const l = by('storm'), road = [], c = (y, xs) => xs.flatMap(x => [['cable', 0, y, x, 0], ['cable', 28, y, 28 - x, 0]]); for (let x = 0; x < 28; x += 4) road.push(['road', x, 0, x + 4, 0]); const fan = [...road, ...c(10, [4, 8, 12])]; assert.ok(!run(l, fan).win); assert.ok(run(l, [...fan, ...c(-6, [4, 8, 12])]).win); });
 test('loose joints are found, braced ones are not', () => { const l = by('stream'); assert.deepEqual(loose(l, [['road', 0, 0, 4, 0], ['road', 4, 0, 8, 0]]), [[4, 0]]); assert.equal(loose(l, l.sol()).length, 0); for (const q of LEVELS) assert.equal(loose(q, q.sol()).length, 0, q.id); });
+
+test('the stored bridges have no free joints', () => { for (const l of LEVELS) assert.ok(freedom(l, l.sol()).free.every(v => v < 1e-6), l.id); });
+test('a failure names the joint that swung, not only the piece that snapped last', () => {
+  const draw = (l, ...s) => { let p = []; for (const [k, ...c] of s) { const a = stroke(l, p, k, ...c); p = add(p, a); if (k !== 'road') p = add(p, a.map(q => flip(l, q))); } return p; };
+  const blame = (l, p) => { const s = createSim(l, p); while (!s.over && !s.first) step(s); assert.ok(!s.win); const w = swung(l, p, s.x, s.y); return w && [w.kind, Math.min(w.x, l.gap - w.x), w.y].join(); };
+  const [a, b, c] = LEVELS, deck = l => ['road', 0, 0, l.gap, 0];
+  assert.equal(blame(a, draw(a, deck(a))), 'road,4,0');
+  assert.equal(blame(b, draw(b, deck(b), ['timber', 0, 0, 6, 4], ['timber', 6, 4, 4, 0])), 'beam,3,2');
+  assert.equal(blame(b, draw(b, deck(b), ['timber', 0, 0, 4, 4], ['timber', 4, 4, 8, 4], ['timber', 4, 0, 4, 4])), 'frame,4,4');
+  assert.equal(blame(c, draw(c, deck(c), ['timber', 0, -6, 8, 0], ['timber', 4, -3, 4, 0])), 'frame,4,-3');
+  assert.equal(blame(LEVELS[4], by('steel').sol().map(p => (p[0] === 'steel' ? ['timber', ...p.slice(1)] : p))), null, 'a braced bridge that is too weak still blames the piece that broke');
+});
